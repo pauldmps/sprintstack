@@ -1,5 +1,4 @@
-import { Injectable } from '@nestjs/common';
-import { GraphQLError } from 'graphql';
+import { ConflictException, Injectable } from '@nestjs/common';
 import { Prisma } from '../generated/prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 import type { CreateProject } from './projects.schema';
@@ -36,9 +35,7 @@ export class ProjectsService {
       return { ...project, memberCount: 1 };
     } catch (error) {
       if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002') {
-        throw new GraphQLError(`Another project already uses the key ${input.key}.`, {
-          extensions: { code: 'CONFLICT' },
-        });
+        throw new ConflictException(`Another project already uses the key ${input.key}.`);
       }
       throw error;
     }

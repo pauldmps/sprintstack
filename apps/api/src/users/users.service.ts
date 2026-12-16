@@ -96,7 +96,7 @@ export class UsersService {
   ) {
     // The image is later signed for download, so only the person's own uploads are accepted.
     if (data.image && !data.image.startsWith(avatarPrefix(userId))) {
-      throw new BadRequestException('Upload the photo with createAvatarUpload first.');
+      throw new BadRequestException('Upload the photo with POST /me/avatar-upload first.');
     }
 
     const user = await this.prisma.user.update({

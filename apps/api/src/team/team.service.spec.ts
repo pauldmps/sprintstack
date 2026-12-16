@@ -1,5 +1,4 @@
-import { ForbiddenException, NotFoundException } from '@nestjs/common';
-import { GraphQLError } from 'graphql';
+import { ConflictException, ForbiddenException, NotFoundException } from '@nestjs/common';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { Prisma } from '../generated/prisma/client';
 import type { PrismaService } from '../prisma/prisma.service';
@@ -179,8 +178,7 @@ describe('addMember', () => {
       new Prisma.PrismaClientKnownRequestError('dup', { code: 'P2002', clientVersion: 'test' }),
     );
     const error = await service.addMember(viewer, projectId, 'u2', 'member').catch((e) => e);
-    expect(error).toBeInstanceOf(GraphQLError);
-    expect((error as GraphQLError).extensions.code).toBe('CONFLICT');
+    expect(error).toBeInstanceOf(ConflictException);
   });
 });
 

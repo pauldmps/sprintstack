@@ -1,8 +1,9 @@
 import { Module } from '@nestjs/common';
-import { SprintsResolver } from './sprints.resolver';
+import { SprintsController } from './sprints.controller';
 import { SprintsService } from './sprints.service';
 
 @Module({
-  providers: [SprintsService, SprintsResolver],
+  controllers: [SprintsController],
+  providers: [SprintsService],
 })
 export class SprintsModule {}

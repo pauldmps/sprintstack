@@ -1,6 +1,12 @@
 import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
-import { CreateUserPreferenceInput, UpdateUserPreferenceInput } from './user-preference.model';
+import type { UserPreferenceFields } from './user-preference.schema';
+
+/** Null and left-out fields keep their stored (or default) values. */
+const sentFields = (input: UserPreferenceFields) => ({
+  ...(input.widgets != null && { widgets: input.widgets }),
+  ...(input.theme != null && { theme: input.theme }),
+});
 
 @Injectable()
 export class UserPreferenceService {
@@ -21,16 +27,14 @@ export class UserPreferenceService {
     });
   }
 
-  createUserPreferences(data: CreateUserPreferenceInput) {
+  createUserPreferences(userId: string, projectId: string, input: UserPreferenceFields) {
     return this.prisma.userPreference.create({
-      data,
+      data: { userId, projectId, ...sentFields(input) },
     });
   }
-  updateUserPreferences(userId: string, projectId: string, input: UpdateUserPreferenceInput) {
-    const data = {
-      ...(input.widgets != null && { widgets: input.widgets }),
-      ...(input.theme != null && { theme: input.theme }),
-    };
+
+  updateUserPreferences(userId: string, projectId: string, input: UserPreferenceFields) {
+    const data = sentFields(input);
     return this.prisma.userPreference.upsert({
       where: { userId_projectId: { userId, projectId } },
       create: { userId, projectId, ...data },

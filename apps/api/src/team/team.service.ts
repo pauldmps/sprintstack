@@ -1,5 +1,9 @@
-import { ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
-import { GraphQLError } from 'graphql';
+import {
+  ConflictException,
+  ForbiddenException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { StorageService } from '@/storage/storage.service';
 import { Prisma } from '../generated/prisma/client';
 import type { ProjectRole } from '../generated/prisma/enums';
@@ -21,8 +25,7 @@ export interface Viewer {
 const isUniqueViolation = (error: unknown) =>
   error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002';
 
-const conflict = (message: string) =>
-  new GraphQLError(message, { extensions: { code: 'CONFLICT' } });
+const conflict = (message: string) => new ConflictException(message);
 
 /** An ISO date as the midnight-UTC Date Prisma writes to a date column, and back. */
 const fromISODate = (date: string) => new Date(`${date}T00:00:00.000Z`);

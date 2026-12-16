@@ -1,9 +1,10 @@
 import { Module } from '@nestjs/common';
-import { CsvParseResolver } from './csv-parse.resolver';
+import { CsvParseController } from './csv-parse.controller';
 import { CsvParseService } from './csv-parse.service';
 
-/** Parsing CSV text sent through GraphQL. */
+/** Importing work items from CSV text the client sends. */
 @Module({
-  providers: [CsvParseResolver, CsvParseService],
+  controllers: [CsvParseController],
+  providers: [CsvParseService],
 })
 export class CsvParseModule {}

@@ -1,30 +1,11 @@
-import { Field, ID, ObjectType, registerEnumType } from '@nestjs/graphql';
-import { SprintState } from '../generated/prisma/enums';
+import type { SprintState } from '../generated/prisma/enums';
 
-registerEnumType(SprintState, {
-  name: 'SprintState',
-});
-
-@ObjectType('Sprint')
-export class SprintModel {
-  @Field(() => ID)
+export interface SprintModel {
   id: string;
-
-  @Field(() => String)
   name: string;
-
-  @Field(() => String, { nullable: true })
-  goal: string;
-
-  @Field(() => Date, { nullable: true })
-  startDate: Date;
-
-  @Field(() => Date, { nullable: true })
-  endDate: Date;
-
-  @Field(() => SprintState)
+  goal: string | null;
+  startDate: Date | null;
+  endDate: Date | null;
   state: SprintState;
-
-  @Field(() => Number, { nullable: true })
-  capacity: number;
+  capacity: number | null;
 }

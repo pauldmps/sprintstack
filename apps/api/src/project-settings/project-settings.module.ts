@@ -1,8 +1,9 @@
 import { Module } from '@nestjs/common';
-import { ProjectSettingsResolver } from './project-settings.resolver.js';
+import { ProjectSettingsController } from './project-settings.controller.js';
 import { ProjectSettingsService } from './project-settings.service.js';
 
 @Module({
-  providers: [ProjectSettingsService, ProjectSettingsResolver],
+  controllers: [ProjectSettingsController],
+  providers: [ProjectSettingsService],
 })
 export class ProjectSettingsModule {}

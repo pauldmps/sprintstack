@@ -12,8 +12,13 @@ const titleSchema = z
   .nullish()
   .transform((value) => value || null);
 
-export const updateTeamMemberSchema = z.object({
+export const addTeamMemberSchema = z.object({
   userId: userIdSchema,
+  role: z.enum(ProjectRole).default(ProjectRole.member),
+});
+
+/** Only the fields sent change. The member's id comes from the route. */
+export const updateTeamMemberSchema = z.object({
   role: z.enum(ProjectRole).optional(),
   // Left out stays as it is; null or blank clears it.
   title: titleSchema.optional(),
@@ -50,15 +55,17 @@ export const timeOffSchema = z
     message: 'A half day covers one day only.',
   });
 
+/** The sprint and member come from the route. Zero clears the adjustment. */
 export const setSprintCapacitySchema = z.object({
-  sprintId: z.uuid(),
-  userId: userIdSchema,
   // The column is Decimal(4, 1); a sprint is never near that long.
   adjustmentDays: z.number().multipleOf(0.5, 'Use whole or half days.').min(-60).max(60),
 });
 
-export type UpdateTeamMember = z.output<typeof updateTeamMemberSchema>;
+export type UpdateTeamMember = z.output<typeof updateTeamMemberSchema> & { userId: string };
 export type CreateHoliday = z.output<typeof createHolidaySchema>;
 export type UpdateHoliday = z.output<typeof updateHolidaySchema>;
 export type TimeOffEntry = z.output<typeof timeOffSchema>;
-export type SetSprintCapacity = z.output<typeof setSprintCapacitySchema>;
+export type SetSprintCapacity = z.output<typeof setSprintCapacitySchema> & {
+  sprintId: string;
+  userId: string;
+};

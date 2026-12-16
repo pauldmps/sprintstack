@@ -1,8 +1,9 @@
 import { Module } from '@nestjs/common';
-import { UserPreferenceResolver } from './user-preference.resolver.js';
+import { UserPreferenceController } from './user-preference.controller.js';
 import { UserPreferenceService } from './user-preference.service.js';
 
 @Module({
-  providers: [UserPreferenceService, UserPreferenceResolver],
+  controllers: [UserPreferenceController],
+  providers: [UserPreferenceService],
 })
 export class UserPreferenceModule {}

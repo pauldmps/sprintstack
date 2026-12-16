@@ -1,4 +1,4 @@
-import { GraphQLError } from 'graphql';
+import { ConflictException } from '@nestjs/common';
 import { describe, expect, it, vi } from 'vitest';
 import { Prisma } from '../generated/prisma/client';
 import type { PrismaService } from '../prisma/prisma.service';
@@ -33,7 +33,6 @@ describe('ProjectsService.create', () => {
       .create('org1', 'user1', input)
       .catch((e: unknown) => e);
 
-    expect(error).toBeInstanceOf(GraphQLError);
-    expect((error as GraphQLError).extensions.code).toBe('CONFLICT');
+    expect(error).toBeInstanceOf(ConflictException);
   });
 });

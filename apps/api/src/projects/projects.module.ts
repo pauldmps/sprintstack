@@ -1,10 +1,11 @@
 import { Module } from '@nestjs/common';
-import { ProjectsResolver } from './projects.resolver';
+import { ProjectsController } from './projects.controller';
 import { ProjectsService } from './projects.service';
 
 /** The viewer's projects. */
 @Module({
-  providers: [ProjectsResolver, ProjectsService],
+  controllers: [ProjectsController],
+  providers: [ProjectsService],
   exports: [ProjectsService],
 })
 export class ProjectsModule {}

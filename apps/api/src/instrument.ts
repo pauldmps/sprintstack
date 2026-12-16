@@ -9,8 +9,8 @@ try {
 /**
  * Sentry error tracking: what ErrorReportingFilter reports, plus uncaught exceptions and unhandled
  * rejections outside requests. Errors only: no tracing or logs. Nothing that identifies a person
- * is collected: no user, IP, cookies, headers, bodies, query strings, GraphQL data, database
- * parameters or local variables. Without SENTRY_DSN nothing is sent.
+ * is collected: no user, IP, cookies, headers, bodies, query strings, database parameters or
+ * local variables. Without SENTRY_DSN nothing is sent.
  */
 Sentry.init({
   dsn: process.env.SENTRY_DSN,
@@ -21,7 +21,6 @@ Sentry.init({
     httpHeaders: false,
     httpBodies: [],
     urlQueryParams: false,
-    graphQL: { document: false, variables: false },
     databaseQueryData: false,
     stackFrameVariables: false,
   },

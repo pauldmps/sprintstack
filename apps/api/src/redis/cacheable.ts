@@ -12,10 +12,10 @@ import { REDIS_CLIENT } from './redis.module';
  *   @CacheEvict((id: string) => `project:${id}`)
  *   updateProject(id: string, data: ProjectUpdateInput) { … }
  *
- * Use them on service methods, not resolvers: resolver arguments (session, context) don't make
+ * Use them on service methods, not controllers: controller arguments (session, request) don't make
  * stable keys. Key anything per-user or per-org by that id. Values are stored as JSON, so cached
- * Dates come back as ISO strings (GraphQL's DateTime serializes either). Redis errors are logged
- * and the method runs uncached.
+ * Dates come back as ISO strings, which JSON responses serialize the same way. Redis errors are
+ * logged and the method runs uncached.
  */
 
 const REDIS = Symbol('redis');
