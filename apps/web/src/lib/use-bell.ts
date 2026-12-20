@@ -55,10 +55,7 @@ export const useBell = (): HeaderNotifications => {
   const registerDevice = useRegisterPushDevice();
   const [permission, setPermission] = useState<PushPermission>('unsupported');
   const onDevice = useCallback(
-    async (fid: string) => {
-      const { error } = await registerDevice(fid, 'web');
-      if (error) warn(error);
-    },
+    (fid: string) => registerDevice(fid, 'web').catch(warn),
     [registerDevice],
   );
 

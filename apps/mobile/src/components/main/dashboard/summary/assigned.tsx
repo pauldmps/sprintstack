@@ -1,4 +1,4 @@
-import type { WorkItem } from '@sprintstack/api-client/documents/work-items';
+import type { WorkItem } from '@sprintstack/api-client/endpoints/work-items';
 import Card from '@ui/card';
 import Text from '@ui/text';
 import { isAfter, isSameDay, isSameWeek, parseISO, startOfDay } from 'date-fns';

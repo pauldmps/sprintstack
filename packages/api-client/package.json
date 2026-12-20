@@ -4,10 +4,11 @@
   "private": true,
   "type": "module",
   "exports": {
+    "./provider": "./src/provider.tsx",
+    "./endpoints/*": "./src/endpoints/*.ts",
     "./*": "./src/*.ts"
   },
   "scripts": {
-    "generate": "gql-tada generate output",
     "typecheck": "tsc --noEmit",
     "lint": "biome check"
   },
@@ -15,14 +16,9 @@
     "react": "^19"
   },
   "dependencies": {
-    "@urql/core": "^6.0.1",
-    "@urql/exchange-graphcache": "^9.0.2",
-    "gql.tada": "^1.11.4",
-    "urql": "^5.0.4",
-    "wonka": "^6.3.6"
+    "@tanstack/react-query": "^5.108.7"
   },
   "devDependencies": {
-    "@0no-co/graphqlsp": "^1.18.0",
     "@types/react": "~19.3.0",
     "react": "19.3.0",
     "typescript": "~6.0.3"

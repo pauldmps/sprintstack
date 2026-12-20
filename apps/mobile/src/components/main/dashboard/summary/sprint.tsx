@@ -1,4 +1,4 @@
-import type { Sprint } from '@sprintstack/api-client/documents/sprints';
+import type { Sprint } from '@sprintstack/api-client/endpoints/sprints';
 import Card from '@ui/card';
 import Text from '@ui/text';
 import { differenceInDays, format } from 'date-fns';

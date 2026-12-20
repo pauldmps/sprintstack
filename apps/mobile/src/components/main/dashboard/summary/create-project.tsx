@@ -1,3 +1,5 @@
+import type { Project } from '@sprintstack/api-client/endpoints/projects';
+import { hasStatus } from '@sprintstack/api-client/errors';
 import { useCreateProject } from '@sprintstack/api-client/projects';
 import { useAppForm } from '@sprintstack/forms/form';
 import {
@@ -21,7 +23,7 @@ interface BodyProps {
 
 /** Mounted while open, so each opening starts with an empty form. */
 const Body = ({ onClose, onCreated }: BodyProps) => {
-  const [, createProject] = useCreateProject();
+  const { mutateAsync: createProject } = useCreateProject();
   const [error, setError] = useState<string | null>(null);
 
   const form = useAppForm({
@@ -29,14 +31,16 @@ const Body = ({ onClose, onCreated }: BodyProps) => {
     validators: { onChange: projectDetailsSchema },
     onSubmit: async ({ value }) => {
       setError(null);
-      const { data, error } = await createProject({ input: projectDetailsSchema.parse(value) });
-      if (!data?.createProject) {
-        const conflict = error?.graphQLErrors.find((e) => e.extensions?.code === 'CONFLICT');
-        setError(conflict?.message ?? 'Couldn’t create the project. Try again.');
+      let project: Project;
+      try {
+        project = await createProject(projectDetailsSchema.parse(value));
+      } catch (error) {
+        // A taken key is the one failure the person can fix; the API says which key.
+        setError(hasStatus(error, 409) ? error.message : 'Couldn’t create the project. Try again.');
         return;
       }
       onClose();
-      onCreated(data.createProject.id);
+      onCreated(project.id);
     },
   });
 

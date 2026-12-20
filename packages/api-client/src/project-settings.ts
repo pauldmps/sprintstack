@@ -1,9 +1,13 @@
-import { ProjectSettingsQuery } from './documents/project-settings';
-import useRootQuery from './useRootQuery';
+import { skipToken, useQuery } from '@tanstack/react-query';
+import { getProjectSettings } from './endpoints/project-settings';
+import { keys } from './keys';
+import { useApi } from './provider';
 
-export const useGetProjectSettings = (projectId?: string) =>
-  useRootQuery({
-    query: ProjectSettingsQuery,
-    variables: { projectId: projectId ?? '' },
-    pause: !projectId,
+/** The project's settings (null when it has none yet). Waits (no request) until there's a project. */
+export const useGetProjectSettings = (projectId?: string) => {
+  const api = useApi();
+  return useQuery({
+    queryKey: keys.projectSettings(projectId ?? ''),
+    queryFn: projectId ? ({ signal }) => getProjectSettings(api, projectId, signal) : skipToken,
   });
+};

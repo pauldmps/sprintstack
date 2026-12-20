@@ -1,86 +1,82 @@
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useCallback, useMemo } from 'react';
-import { useMutation, useQuery } from 'urql';
-import { graphql, type ResultOf } from './graphql';
+import {
+  getUnreadNotificationCount,
+  listNotifications,
+  markNotificationsRead,
+  type Notification,
+  type PushPlatform,
+  registerPushDevice,
+} from './endpoints/notifications';
+import { keys } from './keys';
+import { useApi } from './provider';
 
-const BellQuery = graphql(`
-  query Bell {
-    notifications(first: 20) {
-      id
-      type
-      readAt
-      createdAt
-      actor {
-        id
-        name
-        image
-      }
-      workItem {
-        id
-        key
-        title
-      }
-      sprint {
-        id
-        name
-      }
-    }
-    unreadNotificationCount
-  }
-`);
+export type BellNotification = Notification;
+export type { PushPlatform };
 
-export type BellNotification = ResultOf<typeof BellQuery>['notifications'][number];
+/** The bell shows the newest notifications only. */
+const BELL_SIZE = 20;
 
-const MarkNotificationsReadMutation = graphql(`
-  mutation MarkNotificationsRead($ids: [ID!]) {
-    markNotificationsRead(ids: $ids)
-  }
-`);
-
-const RegisterPushDeviceMutation = graphql(`
-  mutation RegisterPushDevice($fid: String!, $platform: PushPlatform!) {
-    registerPushDevice(fid: $fid, platform: $platform)
-  }
-`);
-
-export type PushPlatform = 'ios' | 'android' | 'web';
+/**
+ * Marks the cached notifications read straight away (the ids given, or every one), then refetches
+ * the unread count. A failure refetches the list too, putting back what's still unread.
+ */
+const useMarkRead = () => {
+  const api = useApi();
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (ids?: string[]) => markNotificationsRead(api, ids),
+    onMutate: async (ids) => {
+      await queryClient.cancelQueries({ queryKey: keys.notifications.list });
+      const readAt = new Date().toISOString();
+      queryClient.setQueryData<Notification[]>(keys.notifications.list, (list) =>
+        list?.map((n) => (!n.readAt && (!ids || ids.includes(n.id)) ? { ...n, readAt } : n)),
+      );
+    },
+    onError: () => queryClient.invalidateQueries({ queryKey: keys.notifications.list }),
+    onSettled: () => queryClient.invalidateQueries({ queryKey: keys.notifications.unreadCount }),
+  });
+};
 
 /**
  * The signed-in user's bell: the newest notifications and the unread count. Call `refresh` when
  * something says the bell changed (an SSE event on web, a push or returning to the app on
- * mobile); `markRead` updates the cache straight away (src/cache.ts).
+ * mobile); `markRead` updates the cache straight away.
  */
 export const useNotifications = () => {
-  // Paused during Next's server render: there's no session there, and running a query reads the
-  // clock (urql's dev timestamps), which cacheComponents refuses while prerendering.
-  const [{ data }, reexecute] = useQuery({
-    query: BellQuery,
-    pause: typeof window === 'undefined',
+  const api = useApi();
+  const queryClient = useQueryClient();
+  const { data: notifications } = useQuery({
+    queryKey: keys.notifications.list,
+    queryFn: ({ signal }) => listNotifications(api, { first: BELL_SIZE }, signal),
   });
-  const [, markReadMutation] = useMutation(MarkNotificationsReadMutation);
+  const { data: unread } = useQuery({
+    queryKey: keys.notifications.unreadCount,
+    queryFn: ({ signal }) => getUnreadNotificationCount(api, signal),
+  });
+  const { mutate } = useMarkRead();
 
-  const refresh = useCallback(() => reexecute({ requestPolicy: 'network-only' }), [reexecute]);
-  /** These notifications, or all of them without ids. */
-  const markRead = useCallback(
-    (ids?: string[]) => markReadMutation({ ids: ids ?? null }),
-    [markReadMutation],
+  const refresh = useCallback(
+    () => queryClient.invalidateQueries({ queryKey: keys.notifications.all }),
+    [queryClient],
   );
+  /** These notifications, or all of them without ids. */
+  const markRead = useCallback((ids?: string[]) => mutate(ids), [mutate]);
 
   return useMemo(
-    () => ({
-      notifications: data?.notifications ?? [],
-      unread: data?.unreadNotificationCount ?? 0,
-      refresh,
-      markRead,
-    }),
-    [data, refresh, markRead],
+    () => ({ notifications: notifications ?? [], unread: unread ?? 0, refresh, markRead }),
+    [notifications, unread, refresh, markRead],
   );
 };
 
-/** Sends the user's pushes to this device, given its Firebase Installation ID. */
+/**
+ * Sends the user's pushes to this device, given its Firebase Installation ID. Rejects if the API
+ * refuses.
+ */
 export const useRegisterPushDevice = () => {
-  const [, register] = useMutation(RegisterPushDeviceMutation);
+  const api = useApi();
   return useCallback(
-    (fid: string, platform: PushPlatform) => register({ fid, platform }),
-    [register],
+    (fid: string, platform: PushPlatform) => registerPushDevice(api, fid, platform),
+    [api],
   );
 };

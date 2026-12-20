@@ -1,5 +1,5 @@
-import type { Sprint } from '@sprintstack/api-client/documents/sprints';
-import type { WorkItem } from '@sprintstack/api-client/documents/work-items';
+import type { Sprint } from '@sprintstack/api-client/endpoints/sprints';
+import type { WorkItem } from '@sprintstack/api-client/endpoints/work-items';
 import { clsx } from 'clsx';
 import { use } from 'react';
 import AssignedTile from './assigned';

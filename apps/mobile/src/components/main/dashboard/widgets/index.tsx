@@ -34,7 +34,7 @@ const status = placeholder({ sprintName: SPRINT.name, counts: STATUS_COUNTS });
 
 /** Holds a panel on its skeleton while the saved order is still unknown. */
 const pending = <T,>(query: QueryState<T>, waiting: boolean): QueryState<T> =>
-  waiting ? { data: undefined, fetching: true } : query;
+  waiting ? { data: undefined, isLoading: true } : query;
 
 const WIDGETS: Record<WidgetKey, { title: string; link?: { label: string; href: string } }> = {
   'next-items': { title: 'Your next items', link: { label: 'See all', href: '/main/backlog' } },
@@ -52,7 +52,7 @@ const WIDGETS: Record<WidgetKey, { title: string; link?: { label: string; href: 
 const Widgets = () => {
   const projectContext = useProjectContext();
   const { projects, projectId } = projectContext;
-  const { data: preferences, fetching, error } = useGetUserPreferences(projectId);
+  const { data: preferences, isLoading, error } = useGetUserPreferences(projectId);
   const { data: me } = useGetMe();
   const currentSprint = forProject(useGetCurrentSprint(projectId), projectContext, null);
   const workItemsByAssignee = forProject(
@@ -63,7 +63,7 @@ const Widgets = () => {
   const workItemsByProject = forProject(useGetWorkItemsByProjectId(projectId), projectContext, []);
   const activities = forProject(useGetAllActivities(projectId), projectContext, []);
 
-  const waiting = !projects || fetching;
+  const waiting = !projects || isLoading;
   const widgets = error ? widgetOrder(null) : widgetOrder(preferences?.widgets);
 
   const content: Record<WidgetKey, ReactNode> = {

@@ -16,7 +16,7 @@ import {
   useSensors,
 } from '@dnd-kit/core';
 import { sortableKeyboardCoordinates } from '@dnd-kit/sortable';
-import type { WorkItem } from '@sprintstack/api-client/documents/work-items';
+import type { WorkItem } from '@sprintstack/api-client/endpoints/work-items';
 import { useGetAllSprints } from '@sprintstack/api-client/sprints';
 import { useGetWorkItemsByProjectId, useUpdateWorkItem } from '@sprintstack/api-client/work-items';
 import clsx from 'clsx';
@@ -42,7 +42,7 @@ const BacklogDndList = () => {
   const { data: sprints } = useGetAllSprints(projectId);
   const plannedSprints = (sprints ?? []).filter((sprint) => sprint.state !== 'closed');
 
-  const [, updateWorkItem] = useUpdateWorkItem();
+  const { mutate: updateWorkItem } = useUpdateWorkItem();
 
   const sensors = useSensors(
     useSensor(PointerSensor),
@@ -73,7 +73,7 @@ const BacklogDndList = () => {
     const sprintId = target === 'BACKLOG' ? null : target;
     const item = workItems?.find((i) => i.id === dragged.id);
     if (!item || (item.sprintId ?? null) === sprintId) return;
-    updateWorkItem({ input: { id: item.id, sprintId } });
+    updateWorkItem({ id: item.id, sprintId });
   };
 
   return (

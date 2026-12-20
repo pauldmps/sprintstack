@@ -21,9 +21,7 @@ const DashboardPage = async () => {
   const project = await getSelectedProject();
   const me = getMe();
 
-  const allWorkItems = project
-    ? me.then(({ id }) => getWorkItemsByProjectId(project.id, id))
-    : Promise.resolve([]);
+  const allWorkItems = project ? getWorkItemsByProjectId(project.id) : Promise.resolve([]);
 
   const userWorkItems = project
     ? me.then(({ id }) => getWorkItemsByAssignee(project.id, id))

@@ -19,31 +19,6 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@0no-co/graphql.web@npm:^1.0.13, @0no-co/graphql.web@npm:^1.3.1, @0no-co/graphql.web@npm:^1.3.2":
-  version: 1.3.4
-  resolution: "@0no-co/graphql.web@npm:1.3.4"
-  peerDependencies:
-    graphql: ^14.0.0 || ^15.0.0 || ^16.0.0 || ^17.0.0
-  peerDependenciesMeta:
-    graphql:
-      optional: true
-  checksum: 10c0/58c61e16664121bd0974609890bf68135469fa1af23c70c3966cf50f0215efac7062a4ff2ded60faaf7575e420b73c0800467e46fc0440942d48490d2f6c13bd
-  languageName: node
-  linkType: hard
-
-"@0no-co/graphqlsp@npm:^1.17.3, @0no-co/graphqlsp@npm:^1.18.0":
-  version: 1.18.0
-  resolution: "@0no-co/graphqlsp@npm:1.18.0"
-  dependencies:
-    "@gql.tada/internal": "npm:^1.2.1"
-    graphql: "npm:^15.5.0 || ^16.0.0 || ^17.0.0"
-  peerDependencies:
-    graphql: ^15.5.0 || ^16.0.0 || ^17.0.0
-    typescript: ^5.0.0 || ^6.0.0
-  checksum: 10c0/4d1075f6b4f510f886ee3d49c3fd07370e971874b7ee408075bc7ca61b0827b1b1572c81008d4ae34cb761e37cb391027d5f9d80ec8b823ce6ccbcb86a784f53
-  languageName: node
-  linkType: hard
-
 "@10play/tentap-editor@npm:^1.1.0":
   version: 1.1.0
   resolution: "@10play/tentap-editor@npm:1.1.0"
@@ -3437,40 +3412,6 @@ __metadata:
     react: "*"
     react-native: "*"
   checksum: 10c0/86f33afc2ac2656a86a6f3fd1e41565419839576ede2c38333434a93a0a2fe4fb6fc18ab3360579427f2a1fc3b4564b933cc5ae1793a7e2825c93860a00b215f
-  languageName: node
-  linkType: hard
-
-"@gql.tada/cli-utils@npm:1.9.4":
-  version: 1.9.4
-  resolution: "@gql.tada/cli-utils@npm:1.9.4"
-  dependencies:
-    "@0no-co/graphqlsp": "npm:^1.17.3"
-    "@gql.tada/internal": "npm:1.2.2"
-    graphql: "npm:^15.5.0 || ^16.0.0 || ^17.0.0"
-  peerDependencies:
-    "@0no-co/graphqlsp": ^1.16.0
-    "@gql.tada/svelte-support": 1.0.3
-    "@gql.tada/vue-support": 1.0.3
-    graphql: ^15.5.0 || ^16.0.0 || ^17.0.0
-    typescript: ^5.0.0 || ^6.0.0 || ^7.0.0 || ^8.0.0
-  peerDependenciesMeta:
-    "@gql.tada/svelte-support":
-      optional: true
-    "@gql.tada/vue-support":
-      optional: true
-  checksum: 10c0/eaa6b9b273711cc6f8fd35c56dea1802dc1d0ebf3d4e9f4b067d9d9f2e9ff47beb24c529bc06eb83c785b79678a4f184a52b0a73b5c8d0649f204afe39196024
-  languageName: node
-  linkType: hard
-
-"@gql.tada/internal@npm:1.2.2, @gql.tada/internal@npm:^1.2.1":
-  version: 1.2.2
-  resolution: "@gql.tada/internal@npm:1.2.2"
-  dependencies:
-    "@0no-co/graphql.web": "npm:^1.3.1"
-  peerDependencies:
-    graphql: ^15.5.0 || ^16.0.0 || ^17.0.0
-    typescript: ^5.0.0 || ^6.0.0 || ^7.0.0 || ^8.0.0
-  checksum: 10c0/2861061a64fa88dbd8bac84cff87bc33a30e9ed971cbee9f8d9a52ec27a17ffc64c389fb6a75f2231458524556829b81f4744b55ccb433e46d28e1066a5d4655
   languageName: node
   linkType: hard
 
@@ -7717,15 +7658,10 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "@sprintstack/api-client@workspace:packages/api-client"
   dependencies:
-    "@0no-co/graphqlsp": "npm:^1.18.0"
+    "@tanstack/react-query": "npm:^5.108.7"
     "@types/react": "npm:~19.3.0"
-    "@urql/core": "npm:^6.0.1"
-    "@urql/exchange-graphcache": "npm:^9.0.2"
-    gql.tada: "npm:^1.11.4"
     react: "npm:19.3.0"
     typescript: "npm:~6.0.3"
-    urql: "npm:^5.0.4"
-    wonka: "npm:^6.3.6"
   peerDependencies:
     react: ^19
   languageName: unknown
@@ -8533,6 +8469,13 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@tanstack/query-core@npm:5.108.7":
+  version: 5.108.7
+  resolution: "@tanstack/query-core@npm:5.108.7"
+  checksum: 10c0/9205cbd14ecd24cdfa2efd7b3a849d4718d636588f0ee5f6c35a329535335021305a708a5b09bdb72ada636cf55d834594541c07897e1dd9e6ee6945c3543aa7
+  languageName: node
+  linkType: hard
+
 "@tanstack/react-form@npm:^1.33.5":
   version: 1.33.5
   resolution: "@tanstack/react-form@npm:1.33.5"
@@ -8545,6 +8488,21 @@ __metadata:
     "@tanstack/react-start":
       optional: true
   checksum: 10c0/035991b6589000f763dedcdf99a216d7eef2d58e7c98d9f6106738b14fe13e0141c4f515809f171107c80c432ba68d16ec72e9ebc8ad31dba8150db9fdc22a95
+  languageName: node
+  linkType: hard
+
+"@tanstack/react-query@npm:^5.108.7":
+  version: 5.108.7
+  resolution: "@tanstack/react-query@npm:5.108.7"
+  dependencies:
+    "@tanstack/query-core": "npm:5.108.7"
+  peerDependencies:
+    "@types/react": ^18 || ^19
+    react: ^18 || ^19
+  peerDependenciesMeta:
+    "@types/react":
+      optional: true
+  checksum: 10c0/43890f46444d0da6f26cd310b5acca50b4c2678e80657621097f1a7f0a75e82b6a59bc7281ed8f0c4561f1cca3f22b9fe47c54f5fe5088c250bd184bd269ed66
   languageName: node
   linkType: hard
 
@@ -9967,29 +9925,6 @@ __metadata:
   version: 1.4.0
   resolution: "@ungap/structured-clone@npm:1.4.0"
   checksum: 10c0/be74a389850d02901c836c07f10c1070d7604dab4070ba3c4b77c91665b90b4175d9f186189a02a399cf054fc051d3251418238564a4491d0164969e05c802a2
-  languageName: node
-  linkType: hard
-
-"@urql/core@npm:^6.0.1, @urql/core@npm:^6.0.3":
-  version: 6.0.3
-  resolution: "@urql/core@npm:6.0.3"
-  dependencies:
-    "@0no-co/graphql.web": "npm:^1.0.13"
-    wonka: "npm:^6.3.2"
-  checksum: 10c0/1fc423d967644f60cfd41090b85708ca7c3d19da30a8e44188b1e0955787ce9fac88ab3c0caea03231041de8ad905251a90bfa49a729e34fa895d3c9117f94bb
-  languageName: node
-  linkType: hard
-
-"@urql/exchange-graphcache@npm:^9.0.2":
-  version: 9.0.2
-  resolution: "@urql/exchange-graphcache@npm:9.0.2"
-  dependencies:
-    "@0no-co/graphql.web": "npm:^1.0.13"
-    "@urql/core": "npm:^6.0.3"
-    wonka: "npm:^6.3.2"
-  peerDependencies:
-    "@urql/core": ^6.0.0
-  checksum: 10c0/338c54b572bc277f8fa7a8f100e146f60f2bbf2e2ed3d5a7767951b19e46543703a7fd30646cff9dbb633790e82e040afff29c64d25e42d01ad4eff768eefcef
   languageName: node
   linkType: hard
 
@@ -14604,23 +14539,6 @@ __metadata:
   languageName: node
   linkType: hard
 
-"gql.tada@npm:^1.11.4":
-  version: 1.11.4
-  resolution: "gql.tada@npm:1.11.4"
-  dependencies:
-    "@0no-co/graphql.web": "npm:^1.3.2"
-    "@0no-co/graphqlsp": "npm:^1.17.3"
-    "@gql.tada/cli-utils": "npm:1.9.4"
-    "@gql.tada/internal": "npm:1.2.2"
-  peerDependencies:
-    typescript: ^5.0.0 || ^6.0.0 || ^7.0.0 || ^8.0.0
-  bin:
-    gql-tada: ./bin/cli.js
-    gql.tada: ./bin/cli.js
-  checksum: 10c0/76d626b71e003a4da5851c657bc059e866384d7595d6d14b1adaccf4a3a16d52f1dd58441e9f6b8be0993ab20262716102c81feb990da090bc03442bda3e43eb
-  languageName: node
-  linkType: hard
-
 "graceful-fs@npm:^4.1.6, graceful-fs@npm:^4.2.11, graceful-fs@npm:^4.2.4, graceful-fs@npm:^4.2.6, graceful-fs@npm:^4.2.9":
   version: 4.2.11
   resolution: "graceful-fs@npm:4.2.11"
@@ -14639,13 +14557,6 @@ __metadata:
   version: 1.1.1
   resolution: "graphmatch@npm:1.1.1"
   checksum: 10c0/98570352e8e62f5e18e397fb9a1ca90a31f18c46240529d5f9ee0020efa3642857337643ae731bd2667957821956dc315badc98243db284d7e5c76aedcf49b4d
-  languageName: node
-  linkType: hard
-
-"graphql@npm:^15.5.0 || ^16.0.0 || ^17.0.0":
-  version: 17.0.2
-  resolution: "graphql@npm:17.0.2"
-  checksum: 10c0/766546216b891439ed09fd8584963df2013e26f2f79f096036eaaa2788c38964e049c8a142d68e3afdabdd8bbe70042639e83f0f4b82edbc7c6850421f072bb6
   languageName: node
   linkType: hard
 
@@ -16716,7 +16627,6 @@ __metadata:
     tailwindcss: "npm:^4.3.3"
     typescript: "npm:~6.0.3"
     uniwind: "npm:^1.13.0"
-    urql: "npm:^5.0.4"
     use-intl: "npm:^4.14.9"
   languageName: unknown
   linkType: soft
@@ -21152,19 +21062,6 @@ __metadata:
   languageName: node
   linkType: hard
 
-"urql@npm:^5.0.4":
-  version: 5.0.4
-  resolution: "urql@npm:5.0.4"
-  dependencies:
-    "@urql/core": "npm:^6.0.3"
-    wonka: "npm:^6.3.2"
-  peerDependencies:
-    "@urql/core": ^6.0.0
-    react: ">= 16.8.0"
-  checksum: 10c0/352cc48c6c66a8340a964adb9ec5787a7783416d5e48313001d2df16a69dbc8ce3e2cea5c51d0e5a0705e016c4bfb3352748856ad721335bfbc79530d2b73927
-  languageName: node
-  linkType: hard
-
 "use-callback-ref@npm:^1.3.3":
   version: 1.3.3
   resolution: "use-callback-ref@npm:1.3.3"
@@ -21595,7 +21492,6 @@ __metadata:
     "@types/react": "npm:^19"
     "@types/react-dom": "npm:^19"
     "@types/react-is": "npm:^19"
-    "@urql/core": "npm:^6.0.1"
     babel-plugin-react-compiler: "npm:1.0.0"
     better-auth: "npm:^1.7.12"
     date-fns: "npm:^4.4.0"
@@ -21610,7 +21506,6 @@ __metadata:
     recharts: "npm:^3.10.1"
     tailwindcss: "npm:^4"
     typescript: "npm:^5"
-    urql: "npm:^5.0.4"
   languageName: unknown
   linkType: soft
 
@@ -21728,13 +21623,6 @@ __metadata:
   bin:
     why-is-node-running: cli.js
   checksum: 10c0/1cde0b01b827d2cf4cb11db962f3958b9175d5d9e7ac7361d1a7b0e2dc6069a263e69118bd974c4f6d0a890ef4eedfe34cf3d5167ec14203dbc9a18620537054
-  languageName: node
-  linkType: hard
-
-"wonka@npm:^6.3.2, wonka@npm:^6.3.6":
-  version: 6.3.6
-  resolution: "wonka@npm:6.3.6"
-  checksum: 10c0/a8887a7766cf9519b4f80b43842fe1b6575a0f5edf397c5a32c267185bd999af9d3c42d91d6d7cd86d3ec89fdc5f8909bb542004d184fcaad794d25e821ff70d
   languageName: node
   linkType: hard
 

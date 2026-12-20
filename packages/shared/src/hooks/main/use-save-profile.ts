@@ -10,17 +10,15 @@ export interface NewPhoto {
 
 /** Saves the profile. `photo` is a new one, null to go back to initials, or undefined to keep it. */
 export const useSaveProfile = () => {
-  const [, createUpload] = useCreateAvatarUpload();
-  const [, updateMe] = useUpdateMe();
+  const { mutateAsync: createUpload } = useCreateAvatarUpload();
+  const { mutateAsync: updateMe } = useUpdateMe();
 
   return useCallback(
     async ({ name, jobTitle, photo }: ProfileInput & { photo?: NewPhoto | null }) => {
       let image: string | null | undefined = photo === null ? null : undefined;
 
       if (photo) {
-        const { data, error } = await createUpload({ contentType: photo.contentType });
-        if (error || !data) throw error ?? new Error('Couldn’t start the upload');
-        const { key, url, fields } = data.createAvatarUpload;
+        const { key, url, fields } = await createUpload(photo.contentType);
         // S3 reads the policy fields first and ignores anything after `file`.
         const body = new FormData();
         for (const field of fields) body.append(field.name, field.value);
@@ -30,8 +28,7 @@ export const useSaveProfile = () => {
         image = key;
       }
 
-      const { error } = await updateMe({ name, jobTitle, image });
-      if (error) throw error;
+      await updateMe({ name, jobTitle, image });
     },
     [createUpload, updateMe],
   );

@@ -83,7 +83,7 @@ export const InvitationResponse = () => {
       setError(errorMessage(error, 'Couldn’t join. Try again.'));
       return;
     }
-    // Accepting also makes it the active organization. A full load, not router.push: the GraphQL
+    // Accepting also makes it the active organization. A full load, not router.push: the query
     // cache sits above this route and may still hold the empty project list from before joining.
     rememberInvitation(null);
     window.location.assign(afterSignIn());
@@ -105,7 +105,7 @@ export const InvitationResponse = () => {
   // The invite stays remembered, so signing in again comes back here.
   const switchAccount = async () => {
     await authClient.signOut();
-    // A full load drops this tab's GraphQL cache, so the next account can't see it.
+    // A full load drops this tab's query cache, so the next account can't see it.
     window.location.assign('/signin');
   };
 

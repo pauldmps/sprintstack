@@ -2,6 +2,8 @@
 
 import { Dialog } from '@base-ui/react/dialog';
 import { twMerge } from '@lib/tw-merge';
+import type { Project } from '@sprintstack/api-client/endpoints/projects';
+import { hasStatus } from '@sprintstack/api-client/errors';
 import { useCreateProject } from '@sprintstack/api-client/projects';
 import { useAppForm } from '@sprintstack/forms/form';
 import {
@@ -21,7 +23,7 @@ const defaultValues: ProjectDetailsInput = { name: '', key: '', description: '' 
 /** Mounted while open, so each opening starts with an empty form. */
 const Body = ({ onClose }: { onClose: () => void }) => {
   const { setProjectId } = useProjectContext();
-  const [, createProject] = useCreateProject();
+  const { mutateAsync: createProject } = useCreateProject();
   const [error, setError] = useState<string | null>(null);
 
   const form = useAppForm({
@@ -29,15 +31,17 @@ const Body = ({ onClose }: { onClose: () => void }) => {
     validators: { onChange: projectDetailsSchema },
     onSubmit: async ({ value }) => {
       setError(null);
-      const { data, error } = await createProject({ input: projectDetailsSchema.parse(value) });
-      if (!data?.createProject) {
-        const conflict = error?.graphQLErrors.find((e) => e.extensions?.code === 'CONFLICT');
-        setError(conflict?.message ?? 'Couldn’t create the project. Try again.');
+      let project: Project;
+      try {
+        project = await createProject(projectDetailsSchema.parse(value));
+      } catch (error) {
+        // A taken key is the one failure the person can fix; the API says which key.
+        setError(hasStatus(error, 409) ? error.message : 'Couldn’t create the project. Try again.');
         return;
       }
       onClose();
       // Selecting it re-renders the dashboard, which swaps this card for the project's sprint.
-      setProjectId(data.createProject.id);
+      setProjectId(project.id);
     },
   });
 

@@ -1,7 +1,6 @@
 'use client';
 
-import type { MeQuery } from '@sprintstack/api-client/documents/users';
-import type { ResultOf } from '@sprintstack/api-client/graphql';
+import type { Me } from '@sprintstack/api-client/endpoints/users';
 import { useGetMe } from '@sprintstack/api-client/users';
 import { useAppForm } from '@sprintstack/forms/form';
 import { type NewPhoto, useSaveProfile } from '@sprintstack/shared/hooks/main/use-save-profile';
@@ -27,7 +26,6 @@ import { Upload } from 'lucide-react';
 import Image from 'next/image';
 import { useEffect, useId, useRef, useState } from 'react';
 
-type Me = ResultOf<typeof MeQuery>['me'];
 type PickedPhoto = NewPhoto & { preview: string };
 
 const MINUTE = 60_000;

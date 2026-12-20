@@ -16,7 +16,7 @@ import {
   sortableKeyboardCoordinates,
 } from '@dnd-kit/sortable';
 import { useGetAllActivities } from '@sprintstack/api-client/activity';
-import type { WorkItem } from '@sprintstack/api-client/documents/work-items';
+import type { WorkItem } from '@sprintstack/api-client/endpoints/work-items';
 import { useGetCurrentSprint } from '@sprintstack/api-client/sprints';
 import { useGetMe } from '@sprintstack/api-client/users';
 import {

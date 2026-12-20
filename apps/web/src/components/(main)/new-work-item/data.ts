@@ -1,7 +1,6 @@
 import { EMPTY_DOC } from '@lib/rich-text';
 import { PRIORITY_LABEL } from '@lib/status';
-import type { CreateWorkItemMutation } from '@sprintstack/api-client/documents/work-items';
-import type { VariablesOf } from '@sprintstack/api-client/graphql';
+import type { CreateWorkItemInput } from '@sprintstack/api-client/endpoints/work-items';
 import { ISSUE_PRIORITIES } from '@sprintstack/shared/schemas/issue';
 import {
   type NewWorkItem,
@@ -181,14 +180,17 @@ const nextKey = (existing: string[]) => {
   return `PAY-${Math.max(0, ...numbers) + 1}`;
 };
 
+/** A form date (2026-12-16) as the API's date-time: midnight UTC, so no timezone moves the day. */
+const toDateTime = (date: string | null) => (date ? `${date}T00:00:00Z` : null);
+
 /**
- * The form's output as the API's `CreateWorkItemInput`. Rich text and criteria travel as JSON
- * strings. The assignee options are still placeholder names, not user ids, so none is sent yet.
+ * The form's output as the API's `CreateWorkItemInput`. The assignee options are still placeholder
+ * names, not user ids, so none is sent yet.
  */
 export const toCreateWorkItemInput = (
   item: NewWorkItem,
   projectId: string,
-): VariablesOf<typeof CreateWorkItemMutation>['input'] => ({
+): CreateWorkItemInput => ({
   projectId,
   type: item.type,
   title: item.title,
@@ -196,10 +198,10 @@ export const toCreateWorkItemInput = (
   priority: item.priority,
   points: item.points,
   tags: item.tags,
-  description: JSON.stringify(item.description),
-  criteria: item.criteria.length ? JSON.stringify(item.criteria) : null,
-  startDate: item.startDate,
-  targetDate: item.targetDate,
+  description: item.description,
+  criteria: item.criteria.length ? item.criteria : null,
+  startDate: toDateTime(item.startDate),
+  targetDate: toDateTime(item.targetDate),
   sprintId: item.sprintId,
 });
 

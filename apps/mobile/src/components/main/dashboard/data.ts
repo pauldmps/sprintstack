@@ -1,4 +1,4 @@
-import type { WorkItem } from '@sprintstack/api-client/documents/work-items';
+import type { WorkItem } from '@sprintstack/api-client/endpoints/work-items';
 import type { StatusTone } from '@ui/types';
 import { addDays, differenceInCalendarDays, eachDayOfInterval, format } from 'date-fns';
 
@@ -40,8 +40,8 @@ const NEXT_ITEM_DEFAULTS = {
   atRisk: false,
   completedAt: null,
   createdAt: SPRINT.start.toISOString(),
-  criteria: '[]',
-  description: '{"type":"doc","content":[]}',
+  criteria: [],
+  description: { type: 'doc', content: [] },
   parentId: null,
   points: null,
   projectId: 'project-pay',

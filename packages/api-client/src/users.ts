@@ -1,29 +1,35 @@
+import { skipToken, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useCallback } from 'react';
-import { useClient, useMutation } from 'urql';
 import {
-  CreateAvatarUploadMutation,
-  MeQuery,
-  UpdateMeMutation,
-  UpdateUserPreferencesMutation,
-  UserPreferencesQuery,
-  UsersByProjectIdQuery,
-  UsersQuery,
-} from './documents/users';
-import useRootQuery from './useRootQuery';
+  type AvatarContentType,
+  createAvatarUpload,
+  getMe,
+  getUserPreferences,
+  listProjectUsers,
+  searchUsers,
+  type UpdateMeInput,
+  type UpdateUserPreferencesInput,
+  updateMe,
+  updateUserPreferences,
+} from './endpoints/users';
+import { keys } from './keys';
+import { useApi } from './provider';
 
 /**
  * Searches people in the viewer's active organization by name or email. Repeated searches come
- * from the cache.
+ * from the cache for a minute.
  */
 export const useSearchUsers = (first = 8) => {
-  const client = useClient();
+  const api = useApi();
+  const queryClient = useQueryClient();
   return useCallback(
-    async (search: string) => {
-      const { data, error } = await client.query(UsersQuery, { search, first }).toPromise();
-      if (error) throw error;
-      return data?.users ?? [];
-    },
-    [client, first],
+    (search: string) =>
+      queryClient.fetchQuery({
+        queryKey: keys.userSearch(search, first),
+        queryFn: ({ signal }) => searchUsers(api, { search, first }, signal),
+        staleTime: 60_000,
+      }),
+    [api, queryClient, first],
   );
 };
 
@@ -34,37 +40,71 @@ export const useSearchUsers = (first = 8) => {
  *   <RichTextEditor searchMentions={useSearchMentions()} />
  */
 export const useSearchMentions = () => {
-  const searchUsers = useSearchUsers();
+  const search = useSearchUsers();
   return useCallback(
     async (query: string) =>
-      (await searchUsers(query)).map(({ id, name, email }) => ({
+      (await search(query)).map(({ id, name, email }) => ({
         id,
         label: name,
         description: email,
       })),
-    [searchUsers],
+    [search],
   );
 };
 
-export const useGetUsersByProjectId = (projectId?: string, first = 0) =>
-  useRootQuery({
-    query: UsersByProjectIdQuery,
-    variables: { projectId: projectId ?? '', first },
-    pause: !projectId,
+/** A project's members, by name. `first` is at most 50; 0 takes the API's default (20). */
+export const useGetUsersByProjectId = (projectId?: string, first = 0) => {
+  const api = useApi();
+  const page = first > 0 ? first : undefined;
+  return useQuery({
+    queryKey: keys.projectUsers(projectId ?? '', page),
+    queryFn: projectId
+      ? ({ signal }) => listProjectUsers(api, projectId, { first: page }, signal)
+      : skipToken,
   });
+};
 
-export const useGetMe = () => useRootQuery({ query: MeQuery });
+export const useGetMe = () => {
+  const api = useApi();
+  return useQuery({ queryKey: keys.me, queryFn: ({ signal }) => getMe(api, signal) });
+};
 
-export const useUpdateMe = () => useMutation(UpdateMeMutation);
-
-export const useCreateAvatarUpload = () => useMutation(CreateAvatarUploadMutation);
-
-/** The viewer's preferences for a project. Waits (paused, no request) until there's a project. */
-export const useGetUserPreferences = (projectId: string | undefined) =>
-  useRootQuery({
-    query: UserPreferencesQuery,
-    variables: { projectId: projectId ?? '' },
-    pause: !projectId,
+/** Everything showing the signed-in person picks up the change without a refetch. */
+export const useUpdateMe = () => {
+  const api = useApi();
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (input: UpdateMeInput) => updateMe(api, input),
+    onSuccess: (me) => queryClient.setQueryData(keys.me, me),
   });
+};
 
-export const useUpdateUserPreferences = () => useMutation(UpdateUserPreferencesMutation);
+/** Starts a profile photo upload. Save its `key` as `image` with useUpdateMe once it's there. */
+export const useCreateAvatarUpload = () => {
+  const api = useApi();
+  return useMutation({
+    mutationFn: (contentType: AvatarContentType) => createAvatarUpload(api, contentType),
+  });
+};
+
+/**
+ * The viewer's preferences for a project (null when none are saved yet). Waits (no request) until
+ * there's a project.
+ */
+export const useGetUserPreferences = (projectId: string | undefined) => {
+  const api = useApi();
+  return useQuery({
+    queryKey: keys.userPreferences(projectId ?? ''),
+    queryFn: projectId ? ({ signal }) => getUserPreferences(api, projectId, signal) : skipToken,
+  });
+};
+
+export const useUpdateUserPreferences = () => {
+  const api = useApi();
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (input: UpdateUserPreferencesInput) => updateUserPreferences(api, input),
+    onSuccess: (preferences, { projectId }) =>
+      queryClient.setQueryData(keys.userPreferences(projectId), preferences),
+  });
+};

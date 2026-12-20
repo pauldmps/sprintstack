@@ -1,42 +1,71 @@
-import { useMutation } from 'urql';
+import { skipToken, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
-  CreateWorkItemMutation,
-  UpdateWorkItemMutation,
-  WorkItemsByAssigneeQuery,
-  WorkItemsByProjectIdQuery,
-  WorkItemsBySprintIdQuery,
-  WorkItemsInBacklogQuery,
-} from './documents/work-items';
-import useRootQuery from './useRootQuery';
+  type CreateWorkItemInput,
+  createWorkItem,
+  listWorkItems,
+  type UpdateWorkItemInput,
+  updateWorkItem,
+  type WorkItemFilter,
+} from './endpoints/work-items';
+import { keys } from './keys';
+import { useApi } from './provider';
+import { findWorkItem, restoreWorkItems, snapshotWorkItems, syncWorkItem } from './work-item-lists';
+
+/** A list of work items. Waits (no request) while `filter` is null. */
+const useWorkItems = (filter: WorkItemFilter | null) => {
+  const api = useApi();
+  return useQuery({
+    queryKey: keys.workItemList(filter),
+    queryFn: filter ? ({ signal }) => listWorkItems(api, filter, signal) : skipToken,
+  });
+};
 
 export const useGetWorkItemsByProjectId = (projectId?: string) =>
-  useRootQuery({
-    query: WorkItemsByProjectIdQuery,
-    variables: { projectId: projectId ?? '' },
-    pause: !projectId,
-  });
+  useWorkItems(projectId ? { projectId } : null);
 
 export const useGetWorkItemsBySprintId = (sprintId?: string) =>
-  useRootQuery({
-    query: WorkItemsBySprintIdQuery,
-    variables: { sprintId: sprintId ?? '' },
-    pause: !sprintId,
-  });
+  useWorkItems(sprintId ? { sprintId } : null);
 
+/** The project's work items in no sprint. */
 export const useGetWorkItemsInBacklog = (projectId?: string) =>
-  useRootQuery({
-    query: WorkItemsInBacklogQuery,
-    variables: { projectId: projectId ?? '' },
-    pause: !projectId,
-  });
+  useWorkItems(projectId ? { projectId, backlog: true } : null);
 
 export const useGetWorkItemsByAssignee = (userId?: string, projectId?: string) =>
-  useRootQuery({
-    query: WorkItemsByAssigneeQuery,
-    variables: { userId: userId ?? '', projectId: projectId ?? '' },
-    pause: !userId || !projectId,
+  useWorkItems(userId && projectId ? { projectId, assigneeId: userId } : null);
+
+/** Adds the new item to the end of each cached list it belongs in. */
+export const useCreateWorkItem = () => {
+  const api = useApi();
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (input: CreateWorkItemInput) => createWorkItem(api, input),
+    onSuccess: (item) => syncWorkItem(queryClient, item),
   });
+};
 
-export const useCreateWorkItem = () => useMutation(CreateWorkItemMutation);
-
-export const useUpdateWorkItem = () => useMutation(UpdateWorkItemMutation);
+/**
+ * Applies the changed fields straight away, so a dragged item lands in its new sprint before the
+ * server answers. The server's version replaces it, or every list is rolled back if it fails.
+ */
+export const useUpdateWorkItem = () => {
+  const api = useApi();
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (input: UpdateWorkItemInput) => updateWorkItem(api, input),
+    onMutate: async ({ id, ...changes }) => {
+      // A list fetch landing now would overwrite the optimistic change with the old version.
+      await queryClient.cancelQueries({ queryKey: keys.workItems });
+      const snapshot = snapshotWorkItems(queryClient);
+      const current = findWorkItem(queryClient, id);
+      if (current) {
+        const sent = Object.entries(changes).filter(([, value]) => value !== undefined);
+        syncWorkItem(queryClient, { ...current, ...Object.fromEntries(sent) });
+      }
+      return { snapshot };
+    },
+    onError: (_error, _input, context) => {
+      if (context) restoreWorkItems(queryClient, context.snapshot);
+    },
+    onSuccess: (item) => syncWorkItem(queryClient, item),
+  });
+};

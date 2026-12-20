@@ -38,7 +38,7 @@ const Shell: React.FC<React.PropsWithChildren> = ({ children }) => {
     // While the session still exists: this browser stops getting the person's pushes.
     await disablePush();
     await authClient.signOut();
-    // A full load drops this tab's GraphQL cache, so whoever signs in next can't see it.
+    // A full load drops this tab's query cache, so whoever signs in next can't see it.
     window.location.assign('/signin');
   };
   const [paletteOpen, setPaletteOpen] = useState(false);

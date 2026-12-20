@@ -17,9 +17,9 @@ const Backlog = () => {
   const [filters, setFilters] = useState(NO_FILTERS);
   const { projectId } = useProjectContext();
   const show = useSkeletonTimeout();
-  const { data: sprints, fetching } = useGetAllSprints(projectId);
+  const { data: sprints, isLoading } = useGetAllSprints(projectId);
 
-  if (show && fetching) {
+  if (show && isLoading) {
     return (
       <div className="flex flex-col gap-6 px-4 py-6 md:p-8">
         <div className="flex flex-wrap items-end justify-between gap-4">

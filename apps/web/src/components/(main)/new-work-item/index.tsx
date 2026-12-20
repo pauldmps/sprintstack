@@ -368,12 +368,10 @@ export const NewWorkItem = ({ open, onOpenChange, projectId, sprintId }: NewWork
   // Menus open inside the panel, so they sit above it and stay in its focus trap.
   const [container, setContainer] = useState<HTMLDivElement | null>(null);
   const discardRef = useRef<(() => void) | null>(null);
-  const [, createWorkItem] = useCreateWorkItem();
+  const { mutate: createWorkItem } = useCreateWorkItem();
 
   const onCreate = (item: Created) => {
-    createWorkItem({
-      input: toCreateWorkItemInput(item, projectId),
-    });
+    createWorkItem(toCreateWorkItemInput(item, projectId));
   };
 
   return (

@@ -1,20 +1,19 @@
 'use client';
 
-import { createApiClient } from '@sprintstack/api-client/client';
-import { type ReactNode, useState } from 'react';
-import { Provider as ApiProvider } from 'urql';
+import { ApiProvider } from '@sprintstack/api-client/provider';
+import type { ReactNode } from 'react';
 
-export const Providers = ({ children }: { children: ReactNode }) => {
-  // One client (and cache) per browser tab. /api/graphql is rewritten to the API, so the
-  // first-party session cookie goes with every request.
-  const [client] = useState(() =>
-    createApiClient({
-      url: '/api/graphql',
-      serverRender: typeof window === 'undefined',
-      // A full load, not router.push: it drops the cache, so the next person to sign in on this
-      // tab can't see the last one's data.
-      onUnauthenticated: () => window.location.assign('/signin'),
-    }),
-  );
-  return <ApiProvider value={client}>{children}</ApiProvider>;
-};
+// A full load, not router.push: it drops the cache, so the next person to sign in on this tab
+// can't see the last one's data.
+const toSignIn = () => window.location.assign('/signin');
+
+/**
+ * One query cache per browser tab. /api/* is rewritten to the API (next.config.ts), so the
+ * first-party session cookie goes with every request. Queries don't run during the server render,
+ * which has no session: the browser fetches them after hydration.
+ */
+export const Providers = ({ children }: { children: ReactNode }) => (
+  <ApiProvider baseUrl="/api" onUnauthenticated={toSignIn}>
+    {children}
+  </ApiProvider>
+);

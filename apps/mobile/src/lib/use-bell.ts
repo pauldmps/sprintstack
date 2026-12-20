@@ -14,6 +14,9 @@ import { listenToPushes, type PushStatus, startPush } from './push';
 
 type T = ReturnType<typeof useTranslations<'Notifications'>>;
 
+// Pushes are extra to the bell, so failures are logged rather than shown.
+const warn = (error: unknown) => console.warn('[push] Registration failed:', error);
+
 // Same as the web's (apps/web/src/lib/use-bell.ts).
 const titleOf = ({ type, actor, workItem, sprint }: BellNotification, t: T) => {
   const who = actor?.name ?? t('someone');
@@ -55,7 +58,9 @@ export const useBell = (): HeaderNotifications => {
     // Fails on iOS builds without the Push Notifications entitlement.
     const start = () => {
       stop();
-      startPush((fid) => registerDevice(fid, Platform.OS === 'ios' ? 'ios' : 'android'))
+      startPush((fid) => {
+        registerDevice(fid, Platform.OS === 'ios' ? 'ios' : 'android').catch(warn);
+      })
         .catch(() => ({ status: 'unsupported' as const, stop: () => {} }))
         .then((result) => {
           if (!mounted) return result.stop();

@@ -1,6 +1,6 @@
-import type { Sprint } from '@sprintstack/api-client/documents/sprints';
-import type { User } from '@sprintstack/api-client/documents/users';
-import type { WorkItem } from '@sprintstack/api-client/documents/work-items';
+import type { Sprint } from '@sprintstack/api-client/endpoints/sprints';
+import type { User } from '@sprintstack/api-client/endpoints/users';
+import type { WorkItem } from '@sprintstack/api-client/endpoints/work-items';
 import DashboardProvider from '@sprintstack/shared/providers/main/dashboard';
 import { Suspense } from 'react';
 import type { ActivityGroup, Burndown as BurndownData, StatusSummary } from './data';

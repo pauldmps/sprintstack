@@ -9,7 +9,7 @@ const withNextIntl = createNextIntlPlugin();
 // Monorepo root: dependencies are hoisted to <root>/node_modules
 const workspaceRoot = path.join(__dirname, '../..');
 
-// The NestJS API, which serves Better Auth at /api/auth and GraphQL at /graphql.
+// The NestJS API, which serves Better Auth at /api/auth and its REST routes at the root.
 const apiUrl = process.env.API_URL ?? 'http://localhost:3000';
 
 const nextConfig: NextConfig = {
@@ -18,7 +18,7 @@ const nextConfig: NextConfig = {
   partialPrefetching: true,
   reactCompiler: true,
   outputFileTracingRoot: workspaceRoot,
-  // Serve the API from this origin: auth cookies are first-party (and sent with GraphQL requests),
+  // Serve the API from this origin: auth cookies are first-party (and sent with API requests),
   // and passkeys use this domain.
   // Keep every response out of search indexes, including non-HTML files the robots meta tag
   // can't cover (images, the manifest, proxied API responses).
@@ -34,11 +34,11 @@ const nextConfig: NextConfig = {
   },
   async rewrites() {
     return [
+      // Better Auth is mounted at /api/auth on the API too. First: the rule below would drop /api.
       { source: '/api/auth/:path*', destination: `${apiUrl}/api/auth/:path*` },
-      { source: '/api/graphql', destination: `${apiUrl}/graphql` },
-      // Server-sent events for the bell. The API marks the stream no-transform, so it isn't
-      // compressed (which would buffer it).
-      { source: '/api/notifications/stream', destination: `${apiUrl}/notifications/stream` },
+      // Every REST route, including the bell's server-sent events (/api/notifications/stream).
+      // The API marks the stream no-transform, so it isn't compressed (which would buffer it).
+      { source: '/api/:path*', destination: `${apiUrl}/:path*` },
     ];
   },
   turbopack: {

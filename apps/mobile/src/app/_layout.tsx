@@ -9,15 +9,15 @@ import {
   useFonts,
 } from '@expo-google-fonts/archivo';
 import { PortalHost } from '@rn-primitives/portal';
+import { ApiProvider } from '@sprintstack/api-client/provider';
 import { DEFAULT_LOCALE, MESSAGES } from '@sprintstack/shared/i18n';
 import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { useEffect } from 'react';
 import { GestureHandlerRootView as BaseGestureHandlerRootView } from 'react-native-gesture-handler';
 import { useUniwind, withUniwind } from 'uniwind';
-import { Provider as ApiProvider } from 'urql';
 import { IntlProvider } from 'use-intl';
-import { apiClient } from '@/lib/api-client';
+import { apiOptions } from '@/lib/api-client';
 
 const GestureHandlerRootView = withUniwind(BaseGestureHandlerRootView);
 
@@ -49,7 +49,7 @@ const RootLayout = () => {
     <GestureHandlerRootView className="flex-1">
       {/* English only for now, matching the web app (apps/web/src/i18n/request.ts). */}
       <IntlProvider locale={DEFAULT_LOCALE} messages={MESSAGES[DEFAULT_LOCALE]} timeZone={timeZone}>
-        <ApiProvider value={apiClient}>
+        <ApiProvider {...apiOptions}>
           {/* iOS takes the status bar style from the screens, not from <StatusBar>. */}
           <Stack
             screenOptions={{

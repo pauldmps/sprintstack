@@ -1,6 +1,6 @@
 import 'server-only';
 
-import { ProjectsQuery } from '@sprintstack/api-client/documents/projects';
+import { listProjects } from '@sprintstack/api-client/endpoints/projects';
 import { pickProject } from '@sprintstack/shared/pick-project';
 import { cookies } from 'next/headers';
 import { cache } from 'react';
@@ -8,7 +8,7 @@ import { PROJECT_COOKIE } from '@/lib/selected-project';
 import { serverQuery } from '@/server/api';
 
 /** The viewer's projects in their active organization. Deduped per request. */
-export const getProjects = cache(async () => (await serverQuery(ProjectsQuery, {})).projects);
+export const getProjects = cache(() => serverQuery((api) => listProjects(api)));
 
 /**
  * The project picked in the sidebar (its cookie), checked against the viewer's projects. Null when

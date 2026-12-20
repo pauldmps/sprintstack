@@ -1,5 +1,4 @@
-import type { MeQuery } from '@sprintstack/api-client/documents/users';
-import type { ResultOf } from '@sprintstack/api-client/graphql';
+import type { Me } from '@sprintstack/api-client/endpoints/users';
 import { useGetMe } from '@sprintstack/api-client/users';
 import { useAppForm } from '@sprintstack/forms/form';
 import { type NewPhoto, useSaveProfile } from '@sprintstack/shared/hooks/main/use-save-profile';
@@ -24,7 +23,6 @@ import { Camera } from 'lucide-react-native';
 import { useState } from 'react';
 import { Image, View } from 'react-native';
 
-type Me = ResultOf<typeof MeQuery>['me'];
 type PickedPhoto = NewPhoto & { preview: string };
 
 const ProfileForm = ({ me }: { me: Me }) => {

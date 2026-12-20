@@ -9,14 +9,7 @@
     "noEmit": true,
     "skipLibCheck": true,
     "verbatimModuleSyntax": true,
-    "isolatedModules": true,
-    "plugins": [
-      {
-        "name": "gql.tada/ts-plugin",
-        "schema": "./schema.graphql",
-        "tadaOutputLocation": "./src/graphql-env.ts"
-      }
-    ]
+    "isolatedModules": true
   },
   "include": ["src"]
 }

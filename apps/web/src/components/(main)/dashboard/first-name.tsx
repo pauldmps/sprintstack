@@ -1,4 +1,4 @@
-import type { User } from '@sprintstack/api-client/documents/users';
+import type { User } from '@sprintstack/api-client/endpoints/users';
 import { use } from 'react';
 
 const FirstName = ({ me }: { me: Promise<User | null> }) => use(me)?.name.split(' ')[0];

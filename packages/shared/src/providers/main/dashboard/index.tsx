@@ -20,7 +20,7 @@ const DashboardProvider = ({
   projectId: string | undefined;
 }) => {
   const { data: userPreferences } = useGetUserPreferences(projectId);
-  const [, updateUserPreferences] = useUpdateUserPreferences();
+  const { mutate: updateUserPreferences } = useUpdateUserPreferences();
 
   const [widgets, setWidgets] = useState<WidgetKey[]>(widgetOrder(userPreferences?.widgets));
 

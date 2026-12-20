@@ -1,6 +1,6 @@
 import { scaled } from '@lib/scale';
 import { PRIORITY_LABEL } from '@lib/status';
-import type { WorkItem } from '@sprintstack/api-client/documents/work-items';
+import type { WorkItem } from '@sprintstack/api-client/endpoints/work-items';
 import Badge from '@ui/badge';
 import Text from '@ui/text';
 import type { Priority } from '@ui/types';

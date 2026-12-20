@@ -1,5 +1,5 @@
-import type { Sprint } from '@sprintstack/api-client/documents/sprints';
-import type { WorkItem } from '@sprintstack/api-client/documents/work-items';
+import type { Sprint } from '@sprintstack/api-client/endpoints/sprints';
+import type { WorkItem } from '@sprintstack/api-client/endpoints/work-items';
 import { View } from 'react-native';
 import { Loadable, type QueryState } from '../loadable';
 import { SprintTileSkeleton, StatTileSkeleton } from '../skeletons';

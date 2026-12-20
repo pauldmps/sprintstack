@@ -1,4 +1,4 @@
-import type { WorkItem } from '@sprintstack/api-client/documents/work-items';
+import type { WorkItem } from '@sprintstack/api-client/endpoints/work-items';
 import type { Option } from '@ui/types';
 import {
   type ItemType,
@@ -92,8 +92,8 @@ const item = (
     number,
     type,
     title,
-    description: '{"type":"doc"}',
-    criteria: '[]',
+    description: { type: 'doc' },
+    criteria: [],
     status,
     atRisk: false,
     priority,

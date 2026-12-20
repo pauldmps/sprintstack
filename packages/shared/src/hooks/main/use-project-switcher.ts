@@ -1,4 +1,4 @@
-import type { Project } from '@sprintstack/api-client/documents/projects';
+import type { Project } from '@sprintstack/api-client/endpoints/projects';
 import { useProjects } from '@sprintstack/api-client/projects';
 import { useMemo, useState } from 'react';
 

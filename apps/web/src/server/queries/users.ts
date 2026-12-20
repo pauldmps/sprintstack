@@ -1,13 +1,13 @@
 import 'server-only';
 
-import { MeQuery, UsersByProjectIdQuery } from '@sprintstack/api-client/documents/users';
+import { getMe as fetchMe, listProjectUsers } from '@sprintstack/api-client/endpoints/users';
 import { cache } from 'react';
 import { serverQuery } from '@/server/api';
 
 /** The signed-in person. Deduped per request. */
-export const getMe = cache(async () => (await serverQuery(MeQuery, {})).me);
+export const getMe = cache(() => serverQuery((api) => fetchMe(api)));
 
-export const getUsersByProjectId = cache(async (projectId: string, first = 8) => {
-  const { usersByProject } = await serverQuery(UsersByProjectIdQuery, { projectId, first });
-  return usersByProject;
-});
+/** A project's members, by name. Deduped per request. */
+export const getUsersByProjectId = cache((projectId: string, first = 8) =>
+  serverQuery((api) => listProjectUsers(api, projectId, { first })),
+);
