@@ -61,26 +61,36 @@ interface WidgetsProps {
   status: Promise<StatusSummary>;
 }
 
-/** The widget behind its own error boundary, with its skeleton until its data lands. */
-const body = (label: string, skeleton: ReactNode, widget: ReactNode) => (
+/**
+ * The widget behind its own error boundary, with its skeleton until its data lands. `loading` is
+ * while it's unknown whether there's anything to show, so the empty state doesn't flash first.
+ */
+const body = (label: string, skeleton: ReactNode, loading: boolean, widget: ReactNode) => (
   <ErrorWrapper label={label}>
-    <Suspense fallback={skeleton}>{widget}</Suspense>
+    <Suspense fallback={skeleton}>{loading ? skeleton : widget}</Suspense>
   </ErrorWrapper>
 );
 
 const Widgets = ({ nextItems, activity, burndown, status }: WidgetsProps) => {
   const { widgets, rearrangeWidgets } = useDashboardContext();
-  const { projectId } = useProjectContext();
-  const { data: me } = useGetMe();
-  const { data: currentSprint } = useGetCurrentSprint(projectId);
-  const { data: workItemsByAssignee } = useGetWorkItemsByAssignee(me?.id, projectId);
-  const { data: workItemsByProject } = useGetWorkItemsByProjectId(projectId);
-  const { data: activities } = useGetAllActivities(projectId);
+  const { projects, projectId } = useProjectContext();
+  const { data: me, isLoading: meLoading } = useGetMe();
+  const { data: currentSprint, isLoading: sprintLoading } = useGetCurrentSprint(projectId);
+  const { data: workItemsByAssignee, isLoading: assignedLoading } = useGetWorkItemsByAssignee(
+    me?.id,
+    projectId,
+  );
+  const { data: workItemsByProject, isLoading: workItemsLoading } =
+    useGetWorkItemsByProjectId(projectId);
+  const { data: activities, isLoading: activitiesLoading } = useGetAllActivities(projectId);
+  // The queries above wait for a project without counting as loading.
+  const projectsLoading = !projects;
 
   const content: Record<WidgetKey, ReactNode> = {
     'next-items': body(
       'your next items',
       <NextItemsSkeleton />,
+      projectsLoading || meLoading || assignedLoading,
       workItemsByAssignee && workItemsByAssignee.length > 0 ? (
         <NextItems items={nextItems} />
       ) : (
@@ -90,6 +100,7 @@ const Widgets = ({ nextItems, activity, burndown, status }: WidgetsProps) => {
     activity: body(
       'recent activity',
       <ActivitySkeleton />,
+      projectsLoading || activitiesLoading,
       activities && activities.length > 0 ? (
         <RecentActivity activity={activity} />
       ) : (
@@ -99,11 +110,13 @@ const Widgets = ({ nextItems, activity, burndown, status }: WidgetsProps) => {
     burndown: body(
       'the burndown',
       <BurndownSkeleton />,
+      projectsLoading || sprintLoading,
       currentSprint ? <Burndown burndown={burndown} /> : <NoBurndown />,
     ),
     status: body(
       'work item status',
       <WorkStatusSkeleton />,
+      projectsLoading || workItemsLoading,
       workItemsByProject && workItemsByProject.length > 0 ? (
         <WorkStatus status={status} />
       ) : (
