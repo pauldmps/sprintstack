@@ -98,6 +98,7 @@ export default defineRailway(() => {
     domains: [{ domain: 'sprintstack.io', port: 3001 }],
     env: {
       API_URL: preserve(),
+      APPLE_APP_IDS: preserve(),
       NEXT_PUBLIC_FIREBASE_API_KEY: preserve(),
       NEXT_PUBLIC_FIREBASE_APP_ID: preserve(),
       NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID: preserve(),
