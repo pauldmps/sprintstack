@@ -1,4 +1,10 @@
-import { GetObjectCommand, S3Client } from '@aws-sdk/client-s3';
+import {
+  CopyObjectCommand,
+  GetObjectCommand,
+  HeadObjectCommand,
+  S3Client,
+  S3ServiceException,
+} from '@aws-sdk/client-s3';
 import { createPresignedPost } from '@aws-sdk/s3-presigned-post';
 import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
 import { Injectable } from '@nestjs/common';
@@ -25,27 +31,69 @@ export class StorageService {
     });
   }
 
-  async getFileDownloadUrl(key: string) {
+  async getFileDownloadUrl(key: string, attachment = false) {
     const presignedUrl = await getSignedUrl(
       this.s3Client,
-      new GetObjectCommand({ Bucket: this.bucketName, Key: key }),
+      new GetObjectCommand({
+        Bucket: this.bucketName,
+        Key: key,
+        ...(attachment && { ResponseContentDisposition: 'attachment' }),
+      }),
       { expiresIn: 3600 },
     );
     return presignedUrl;
   }
 
   /** With `contentType`, S3 refuses the upload unless it's sent with exactly that type. */
-  async getFileUploadUrl(key: string, contentType?: string): Promise<UploadUrlModel> {
+  async getFileUploadUrl(
+    key: string,
+    contentType?: string,
+    maxBytes = MAX_UPLOAD_BYTES,
+  ): Promise<UploadUrlModel> {
     const { url, fields } = await createPresignedPost(this.s3Client, {
       Bucket: this.bucketName,
       Key: key,
       Expires: 600,
       ...(contentType && { Fields: { 'Content-Type': contentType } }),
-      Conditions: [['content-length-range', 1, MAX_UPLOAD_BYTES]],
+      Conditions: [['content-length-range', 1, maxBytes]],
     });
     return {
       url,
       fields: Object.entries(fields).map(([name, value]) => ({ name, value })),
     };
+  }
+
+  async getUploadedFile(key: string) {
+    try {
+      const { ContentLength, ContentType, ETag } = await this.s3Client.send(
+        new HeadObjectCommand({ Bucket: this.bucketName, Key: key }),
+      );
+      return { sizeBytes: ContentLength, mimeType: ContentType, etag: ETag };
+    } catch (error) {
+      if (error instanceof S3ServiceException && error.$metadata.httpStatusCode === 404)
+        return null;
+      throw error;
+    }
+  }
+
+  async finalizeUpload(source: string, destination: string, etag: string) {
+    try {
+      await this.s3Client.send(
+        new CopyObjectCommand({
+          Bucket: this.bucketName,
+          Key: destination,
+          CopySource: `${this.bucketName}/${source.split('/').map(encodeURIComponent).join('/')}`,
+          CopySourceIfMatch: etag,
+        }),
+      );
+      return true;
+    } catch (error) {
+      if (
+        error instanceof S3ServiceException &&
+        [404, 412].includes(error.$metadata.httpStatusCode ?? 0)
+      )
+        return false;
+      throw error;
+    }
   }
 }

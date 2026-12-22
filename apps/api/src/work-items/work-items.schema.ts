@@ -8,6 +8,34 @@ const dateSchema = z.iso.datetime({ offset: true }).transform((value) => new Dat
 /** A Tiptap document; only the root is checked. */
 const tiptapDoc = z.looseObject({ type: z.literal('doc') });
 
+export const MAX_ATTACHMENT_BYTES = 25 * 1024 * 1024;
+export const attachmentUploadSchema = z.strictObject({
+  fileName: z
+    .string()
+    .trim()
+    .min(1)
+    .max(255)
+    // biome-ignore lint/suspicious/noControlCharactersInRegex: Reject control characters in incoming filenames.
+    .regex(/^[^/\\\x00-\x1f\x7f]+$/u),
+  mimeType: z.string().regex(/^(image\/[a-z0-9.+-]+|application\/pdf|text\/csv)$/i),
+  sizeBytes: z.int().min(1).max(MAX_ATTACHMENT_BYTES),
+});
+
+export const attachFileSchema = z.strictObject({ attachmentId: z.uuid() });
+export const commentSchema = z.strictObject({ body: tiptapDoc });
+export const linkSchema = z.strictObject({
+  targetId: z.uuid(),
+  kind: z.enum([
+    'parent',
+    'child',
+    'related',
+    'preceded_by',
+    'succeeded_by',
+    'causes',
+    'caused_by',
+  ]),
+});
+
 /** Given · When · Then. */
 const criterion = z.object({ given: z.string(), when: z.string(), outcome: z.string() });
 

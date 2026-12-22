@@ -29,7 +29,12 @@ export class ProjectsService {
   async create(organizationId: string, userId: string, input: CreateProject) {
     try {
       const project = await this.prisma.project.create({
-        data: { ...input, organizationId, members: { create: { userId, role: 'admin' } } },
+        data: {
+          ...input,
+          organizationId,
+          members: { create: { userId, role: 'admin' } },
+          projectSettings: { create: {} },
+        },
         select: { id: true, key: true, name: true, description: true, methodology: true },
       });
       return { ...project, memberCount: 1 };

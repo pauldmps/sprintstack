@@ -3,6 +3,7 @@ import './instrument';
 import { NestFactory } from '@nestjs/core';
 import type { NextFunction, Request, Response } from 'express';
 import { AppModule } from './app.module';
+import { setupOpenApi } from './openapi';
 
 const bootstrap = async () => {
   // Better Auth reads raw request bodies; AuthModule re-adds JSON parsing for other routes.
@@ -13,6 +14,7 @@ const bootstrap = async () => {
     res.setHeader('X-Robots-Tag', 'noindex, nofollow, noarchive, nosnippet, noimageindex');
     next();
   });
+  if (process.env.OPENAPI_ENABLED === 'true') setupOpenApi(app, process.env.BETTER_AUTH_URL);
   await app.listen(process.env.PORT ?? 3000, '0.0.0.0');
 };
 await bootstrap();

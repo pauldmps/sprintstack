@@ -15,6 +15,8 @@ import { HealthController } from './health/health.controller';
 import { NotificationsModule } from './notifications/notifications.module';
 import { PrismaModule } from './prisma/prisma.module';
 import { PrismaService } from './prisma/prisma.service';
+import { ProjectInsightsController } from './project-insights/project-insights.controller';
+import { ProjectInsightsService } from './project-insights/project-insights.service';
 import { ProjectSettingsModule } from './project-settings/project-settings.module.js';
 import { ProjectsModule } from './projects/projects.module';
 import { RedisModule } from './redis/redis.module';
@@ -56,9 +58,16 @@ import { WorkItemsModule } from './work-items/work-items.module.js';
     ProjectSettingsModule,
     TeamModule,
   ],
-  controllers: [AppController, HealthController, RobotsController, ViewerController],
+  controllers: [
+    AppController,
+    HealthController,
+    RobotsController,
+    ViewerController,
+    ProjectInsightsController,
+  ],
   providers: [
     AppService,
+    ProjectInsightsService,
     { provide: APP_GUARD, useClass: ClientThrottlerGuard },
     // Blocks simple cross-site requests, which cookie auth would otherwise let through.
     { provide: APP_GUARD, useClass: JsonOnlyGuard },

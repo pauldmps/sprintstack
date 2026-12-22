@@ -1,13 +1,20 @@
 import { Controller, Get, Patch, Post } from '@nestjs/common';
 import { Session, type UserSession } from '@thallesp/nestjs-better-auth';
+import type { z } from 'zod';
 import { activeOrganizationOf } from '@/auth/active-organization';
 import type { Auth } from '@/auth/auth';
+import { projectViewer } from '@/auth/project-access';
 import { userIdSchema, uuidSchema } from '@/common.schema';
 import { orNotFound } from '@/or-not-found';
 import { ZodBody, ZodParam, ZodQuery } from '@/zod-validation.pipe';
+import { WorkItemDetailsService } from './work-item-details.service';
 import {
+  attachFileSchema,
+  attachmentUploadSchema,
   type CreateWorkItem,
+  commentSchema,
   createWorkItemSchema,
+  linkSchema,
   type UpdateWorkItem,
   updateWorkItemSchema,
 } from './work-items.schema';
@@ -15,7 +22,10 @@ import { WorkItemsService } from './work-items.service';
 
 @Controller()
 export class WorkItemsController {
-  constructor(private readonly workItemsService: WorkItemsService) {}
+  constructor(
+    private readonly workItemsService: WorkItemsService,
+    private readonly details: WorkItemDetailsService,
+  ) {}
 
   /** A project's work items, or only one person's with `assigneeId`. */
   @Get('projects/:projectId/work-items')
@@ -113,5 +123,46 @@ export class WorkItemsController {
       session.user.id,
       workItemId,
     );
+  }
+
+  @Post('work-items/:id/comments')
+  addComment(
+    @Session() session: UserSession<Auth>,
+    @ZodParam('id', uuidSchema) id: string,
+    @ZodBody(commentSchema) input: z.output<typeof commentSchema>,
+  ) {
+    return this.details.addComment(projectViewer(session), id, input);
+  }
+
+  @Get('work-items/:id/links')
+  listLinks(@Session() session: UserSession<Auth>, @ZodParam('id', uuidSchema) id: string) {
+    return this.details.listLinks(projectViewer(session), id);
+  }
+
+  @Post('work-items/:id/links')
+  addLink(
+    @Session() session: UserSession<Auth>,
+    @ZodParam('id', uuidSchema) id: string,
+    @ZodBody(linkSchema) input: z.output<typeof linkSchema>,
+  ) {
+    return this.details.addLink(projectViewer(session), id, input);
+  }
+
+  @Post('projects/:projectId/attachments/upload')
+  prepareUpload(
+    @Session() session: UserSession<Auth>,
+    @ZodParam('projectId', uuidSchema) projectId: string,
+    @ZodBody(attachmentUploadSchema) input: z.output<typeof attachmentUploadSchema>,
+  ) {
+    return this.details.prepareUpload(projectViewer(session), projectId, input);
+  }
+
+  @Post('work-items/:id/attachments')
+  attachFile(
+    @Session() session: UserSession<Auth>,
+    @ZodParam('id', uuidSchema) id: string,
+    @ZodBody(attachFileSchema) { attachmentId }: z.output<typeof attachFileSchema>,
+  ) {
+    return this.details.attach(projectViewer(session), id, attachmentId);
   }
 }

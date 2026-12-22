@@ -1,5 +1,6 @@
 import {
   BadRequestException,
+  ConflictException,
   ForbiddenException,
   Injectable,
   NotFoundException,
@@ -70,7 +71,11 @@ export class WorkItemsService {
 
   getAllCommentsByWorkItemId(organizationId: string, userId: string, workItemId: string) {
     return this.prisma.comment.findMany({
-      where: { workItemId, deletedAt: null, project: this.visibleProject(organizationId, userId) },
+      where: {
+        workItemId,
+        deletedAt: null,
+        workItem: { deletedAt: null, project: this.visibleProject(organizationId, userId) },
+      },
       orderBy: { createdAt: 'asc' },
     });
   }
@@ -90,10 +95,12 @@ export class WorkItemsService {
       where: { workItemId },
       orderBy: { createdAt: 'asc' },
     });
-    return attachments.map(async (attachment) => ({
-      ...attachment,
-      url: await this.storageService.getFileDownloadUrl(attachment.storageKey),
-    }));
+    return Promise.all(
+      attachments.map(async ({ storageKey, ...attachment }) => ({
+        ...attachment,
+        url: await this.storageService.getFileDownloadUrl(storageKey, true),
+      })),
+    );
   }
 
   async create(organizationId: string, userId: string, input: CreateWorkItem) {
@@ -199,65 +206,95 @@ export class WorkItemsService {
     const assigneeChanged =
       changes.assigneeId !== undefined && changes.assigneeId !== existing.assigneeId;
 
-    return this.prisma.$transaction(async (tx) => {
-      // Moving to another sprint (or the backlog) puts the item at the bottom of its new group.
-      let rank: string | undefined;
-      if (sprintChanged) {
-        const lastInGroup = await tx.workItem.findFirst({
-          where: { projectId, sprintId: changes.sprintId ?? null, deletedAt: null },
-          orderBy: { rank: 'desc' },
-          select: { rank: true },
-        });
-        rank = generateKeyBetween(lastInGroup?.rank ?? null, null);
-      }
-
-      const workItem = await tx.workItem.update({
-        where: { id },
-        data: {
-          type: changes.type,
-          title: changes.title,
-          description: changes.description as Prisma.InputJsonValue | undefined,
-          criteria: changes.criteria,
-          status: changes.status,
-          atRisk: changes.atRisk,
-          priority: changes.priority,
-          points: changes.points,
-          tags: changes.tags,
-          startDate: changes.startDate,
-          targetDate: changes.targetDate,
-          sprintId: changes.sprintId,
-          rank,
-          parentId: changes.parentId,
-          assigneeId: changes.assigneeId,
-          // Stamped when the item moves into done, cleared when it leaves.
-          completedAt: statusChanged ? (changes.status === 'done' ? new Date() : null) : undefined,
-        },
-      });
-
-      const activity: Prisma.ActivityCreateManyInput[] = [];
-      const log = (action: Prisma.ActivityCreateManyInput['action'], data: object) =>
-        activity.push({ projectId, workItemId: id, actorId: userId, action, data });
-
-      if (statusChanged) log('status_changed', { from: existing.status, to: changes.status });
-      if (sprintChanged) log('sprint_changed', { from: existing.sprintId, to: changes.sprintId });
-      if (assigneeChanged) {
-        log('assigned', { from: existing.assigneeId, to: changes.assigneeId });
-      }
-      const fields = Object.entries(changes)
-        .filter(([field, value]) => {
-          if (value === undefined || ['status', 'sprintId', 'assigneeId'].includes(field)) {
-            return false;
+    return this.prisma
+      .$transaction(
+        async (tx) => {
+          if (changes.parentId) {
+            const [result] = await tx.$queryRaw<{ cycle: boolean }[]>`
+          WITH RECURSIVE ancestors AS (
+            SELECT "id", "parentId" FROM "workItem"
+            WHERE "id" = ${changes.parentId}::uuid AND "projectId" = ${projectId}::uuid
+            UNION
+            SELECT item."id", item."parentId" FROM "workItem" item
+            JOIN ancestors ON item."id" = ancestors."parentId"
+            WHERE item."projectId" = ${projectId}::uuid
+          )
+          SELECT EXISTS (SELECT 1 FROM ancestors WHERE "id" = ${id}::uuid) AS cycle
+        `;
+            if (result.cycle)
+              throw new BadRequestException('The parent link would create a cycle.');
           }
-          const before = existing[field as keyof typeof existing];
-          return JSON.stringify(before) !== JSON.stringify(value);
-        })
-        .map(([field]) => field);
-      if (fields.length) log('updated', { fields });
+          // Moving to another sprint (or the backlog) puts the item at the bottom of its new group.
+          let rank: string | undefined;
+          if (sprintChanged) {
+            const lastInGroup = await tx.workItem.findFirst({
+              where: { projectId, sprintId: changes.sprintId ?? null, deletedAt: null },
+              orderBy: { rank: 'desc' },
+              select: { rank: true },
+            });
+            rank = generateKeyBetween(lastInGroup?.rank ?? null, null);
+          }
 
-      if (activity.length) await tx.activity.createMany({ data: activity });
+          const workItem = await tx.workItem.update({
+            where: { id },
+            data: {
+              type: changes.type,
+              title: changes.title,
+              description: changes.description as Prisma.InputJsonValue | undefined,
+              criteria: changes.criteria,
+              status: changes.status,
+              atRisk: changes.atRisk,
+              priority: changes.priority,
+              points: changes.points,
+              tags: changes.tags,
+              startDate: changes.startDate,
+              targetDate: changes.targetDate,
+              sprintId: changes.sprintId,
+              rank,
+              parentId: changes.parentId,
+              assigneeId: changes.assigneeId,
+              // Stamped when the item moves into done, cleared when it leaves.
+              completedAt: statusChanged
+                ? changes.status === 'done'
+                  ? new Date()
+                  : null
+                : undefined,
+            },
+          });
 
-      return workItem;
-    });
+          const activity: Prisma.ActivityCreateManyInput[] = [];
+          const log = (action: Prisma.ActivityCreateManyInput['action'], data: object) =>
+            activity.push({ projectId, workItemId: id, actorId: userId, action, data });
+
+          if (statusChanged) log('status_changed', { from: existing.status, to: changes.status });
+          if (sprintChanged)
+            log('sprint_changed', { from: existing.sprintId, to: changes.sprintId });
+          if (assigneeChanged) {
+            log('assigned', { from: existing.assigneeId, to: changes.assigneeId });
+          }
+          const fields = Object.entries(changes)
+            .filter(([field, value]) => {
+              if (value === undefined || ['status', 'sprintId', 'assigneeId'].includes(field)) {
+                return false;
+              }
+              const before = existing[field as keyof typeof existing];
+              return JSON.stringify(before) !== JSON.stringify(value);
+            })
+            .map(([field]) => field);
+          if (fields.length) log('updated', { fields });
+
+          if (activity.length) await tx.activity.createMany({ data: activity });
+
+          return workItem;
+        },
+        changes.parentId ? { isolationLevel: 'Serializable' } : undefined,
+      )
+      .catch((error: unknown) => {
+        if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2034') {
+          throw new ConflictException('Work item changed. Reload and retry.');
+        }
+        throw error;
+      });
   }
 
   private visibleProject(organizationId: string, userId: string) {

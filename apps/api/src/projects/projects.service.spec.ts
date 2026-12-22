@@ -19,6 +19,7 @@ describe('ProjectsService.create', () => {
       ...input,
       organizationId: 'org1',
       members: { create: { userId: 'user1', role: 'admin' } },
+      projectSettings: { create: {} },
     });
     expect(project.memberCount).toBe(1);
   });

@@ -611,6 +611,7 @@ model ProjectSettings {
   sprintStartsOn           Int?     @default(1)
   startSprintAutomatically Boolean  @default(true)
   carryOverIncompleteWork  Boolean  @default(true)
+  notificationSettings     Json?
   createdAt                DateTime @default(now())
   updatedAt                DateTime @updatedAt
 

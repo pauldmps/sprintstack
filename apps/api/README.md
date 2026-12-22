@@ -57,6 +57,49 @@ $ yarn run test:e2e
 $ yarn run test:cov
 ```
 
+## OpenAPI
+
+Set `OPENAPI_ENABLED=true` to serve Swagger UI at `/docs` and OpenAPI 3.1 JSON at
+`/docs/openapi.json`. The document covers the Nest REST API; Better Auth's routes
+under `/api/auth` are mounted separately. To try protected operations from Swagger
+UI, open it on an origin where the browser already has a valid session cookie.
+Leave docs disabled in public deployments unless you intend to expose them.
+
+## Project workflows
+
+Apply the Prisma migrations before running the API (`yarn workspace api db:migrate:deploy`).
+
+- `GET /projects/:projectId/timeline` returns dated epics and their dated child
+  features. Progress is the percentage of descendant leaves marked done.
+- `GET /projects/:projectId/dashboard` returns active sprint status and points,
+  the viewer's outstanding assignments, and a UTC daily burndown. This curve is
+  reconstructed from current scope and recorded completion dates; it is not a
+  historical snapshot of scope changes or reopened items. Assignment totals
+  are viewer-specific; chart data is shared only after checking project access.
+- `GET /projects/:projectId/velocity` returns completed points for up to six
+  closed sprints. `GET /projects/:projectId/sprints/:sprintId/capacity` combines
+  assignees' points, working days, holidays, time off, and capacity adjustments.
+- Project admins can `PATCH /projects/:projectId/settings` with `details`,
+  `sprints`, or `notifications`. Admins can start or close a sprint with
+  `PATCH /projects/:projectId/sprints/:id/state` and `{ "state": "active" }` or
+  `{ "state": "closed" }`. If carry-over is enabled, closing sends incomplete work
+  to the next planned sprint, or the backlog if none exists. Set
+  `SPRINT_SCHEDULER_ENABLED=true` on one API instance to close expired sprints
+  and start the next due sprint at 09:00 UTC in projects with auto-start enabled.
+  Notification preferences are stored; dispatch based on those rules is not
+  wired to the existing notification service.
+- For attachments, `POST /projects/:projectId/attachments/upload` with `fileName`,
+  `mimeType`, and `sizeBytes` returns an `attachmentId`, URL, and signed form
+  fields. POST the fields and file to storage, then send the `attachmentId` to
+  `POST /work-items/:id/attachments`. Work-item comments and links also support
+  `POST` requests under `/work-items/:id`. Configure a bucket lifecycle rule to
+  expire objects under `staged/`; attached files are copied outside that prefix.
+
+Redis caches settings, sprint reads, and per-user widget preferences for up to
+60 seconds and invalidates their entries after writes. Shared insights can lag
+writes by up to 15 seconds. Membership checks, signed URLs, and capacity
+calculations are not cached. If Redis is unavailable, reads use PostgreSQL.
+
 ## Deployment
 
 When you're ready to deploy your NestJS application to production, there are some key steps you can take to ensure it runs as efficiently as possible. Check out the [deployment documentation](https://docs.nestjs.com/deployment) for more information.
